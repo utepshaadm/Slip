@@ -8,9 +8,6 @@ class SLIP:
         	self.deck = list(key)
         else:
             self.deck = list(range(52))
-        self.p = self.deck[0]
-        self.q = self.deck[1]
-        self.c = 0
         
     def gen_rand_decks(self):
     	shuffle(self.deck)
@@ -18,12 +15,10 @@ class SLIP:
     def update(self):
         self.deck.append(self.deck.pop(0))
         self.deck.append(self.deck.pop(0))
-        self.p = self.deck[self.deck[self.p]]
-        self.q = self.deck[self.deck[self.deck[self.q]]]
-        self.deck[self.q], self.deck[self.c] = self.deck[self.c], self.deck[self.q]
-        o = self.deck[self.deck[self.deck[self.p]]] % 26
-        self.deck[self.p], self.deck[self.q] = self.deck[self.q], self.deck[self.p]
-        self.c = (self.c + 1) % 52
+        p = self.deck[0]
+        q = self.deck[1]
+        self.deck[q], self.deck[p] = self.deck[p], self.deck[q]
+        o = self.deck[self.deck[p]] % 26
         return o
          
     def encrypt_letter(self, letter):
@@ -51,3 +46,10 @@ class SLIP:
             letter = self.decrypt_letter(letters[x])
             ptxt.append(letter)
         return "".join(ptxt)
+        
+slip = SLIP()
+slip.gen_rand_decks()
+m = [chr(65)] * 100000
+msg = "".join(m)
+ctxt = slip.encrypt(msg)
+print(ctxt)
